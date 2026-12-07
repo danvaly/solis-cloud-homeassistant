@@ -17,7 +17,36 @@ This integration allows you to monitor your Solis solar inverters through the So
 - Inverter temperature monitoring
 - Inverter status monitoring
 - Automatic data updates every 5 minutes
+- Battery / storage control (reserve SOC, grid charging, storage mode) for automations
 - Pre-configured dashboard widgets
+
+## Inverter control
+
+If your SolisCloud API key has **Device Control API** access, the integration also creates
+these entities (they stay unavailable when the key can only read data):
+
+| Entity | Type | SolisCloud setting |
+| --- | --- | --- |
+| Battery Reserve SOC | number | Batt Reserved SOC (cid 157) |
+| Overdischarge SOC | number | Overdischarge SOC (cid 158) |
+| Force Charge SOC | number | Force Charge SOC (cid 160) |
+| Allow Grid Charge | switch | Allow Grid Charge (cid 636, bit 5) |
+| Battery Reserve | switch | Battery Reserve Switch (cid 636, bit 4) |
+| Time Of Use | switch | Time of use / charge-discharge slots (cid 636, bit 1) |
+| Storage Mode | select | Self Use / Feed In Priority (cid 636) |
+| Refresh Data | button | Polls Solis Cloud now instead of waiting 5 minutes |
+
+The storage mode flags are written read-modify-write, so changing one flag never changes the
+others. After the first install, compare the values with *Inverter Control* in SolisCloud
+before you rely on them in automations: command ids can differ between inverter models.
+
+### Emergency charge blueprint
+
+`blueprints/automation/solis_cloud/emergency_charge.yaml` charges the battery from the grid
+before a planned power cut. Import it (Settings → Automations → Blueprints → Import, using the
+file's GitHub URL), create an `input_boolean` helper such as *Incarcare urgenta*, and pick the
+Solis entities. Turning the helper on sets Battery Reserve on, Reserve SOC to 100% and enables
+grid charging; turning it off restores the daily SOC (20% by default) and disables grid charging.
 
 ## Installation
 

@@ -113,7 +113,7 @@ async def async_setup_entry(
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     """Set up the sensor platform."""
-    coordinator = hass.data[DOMAIN][config_entry.entry_id]
+    coordinator = hass.data[DOMAIN][config_entry.entry_id]["coordinator"]
 
     _LOGGER.info("Setting up Solis Cloud sensors")
     _LOGGER.debug("Coordinator data: %s", coordinator.data)
