@@ -1,7 +1,7 @@
 {
   "name": "Solis Cloud",
   "render_readme": true,
-  "domains": ["sensor"],
+  "domains": ["sensor", "number", "switch", "select", "button"],
   "iot_class": "Cloud Polling",
   "homeassistant": "2023.1.0"
 }

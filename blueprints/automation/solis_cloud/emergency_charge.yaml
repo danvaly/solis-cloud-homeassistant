@@ -1,0 +1,78 @@
+blueprint:
+  name: Solis - Incarcare de urgenta (Emergency charge)
+  description: >
+    Cand comutatorul ales este pornit, bateria se incarca din retea pana la
+    SOC-ul de urgenta si nu mai este descarcata cat timp exista retea.
+    Cand comutatorul este oprit, setarile revin la valorile zilnice.
+  domain: automation
+  input:
+    trigger_entity:
+      name: Comutator de urgenta
+      description: Un input_boolean (ex. input_boolean.incarcare_urgenta)
+      selector:
+        entity:
+          domain: input_boolean
+    reserve_soc_entity:
+      name: Battery Reserve SOC
+      selector:
+        entity:
+          domain: number
+          integration: solis_cloud
+    grid_charge_entity:
+      name: Allow Grid Charge
+      selector:
+        entity:
+          domain: switch
+          integration: solis_cloud
+    battery_reserve_entity:
+      name: Battery Reserve
+      selector:
+        entity:
+          domain: switch
+          integration: solis_cloud
+    emergency_soc:
+      name: SOC de urgenta
+      default: 100
+      selector:
+        number: {min: 20, max: 100, unit_of_measurement: "%"}
+    normal_soc:
+      name: SOC zilnic (dupa urgenta)
+      default: 20
+      selector:
+        number: {min: 5, max: 100, unit_of_measurement: "%"}
+    normal_grid_charge:
+      name: Incarcare din retea in regim normal
+      default: false
+      selector:
+        boolean: {}
+
+mode: restart
+
+trigger:
+  - platform: state
+    entity_id: !input trigger_entity
+    to: ["on", "off"]
+
+variables:
+  normal_grid_charge: !input normal_grid_charge
+
+action:
+  - choose:
+      - conditions: "{{ trigger.to_state.state == 'on' }}"
+        sequence:
+          - service: switch.turn_on
+            target: {entity_id: !input battery_reserve_entity}
+          - delay: 5
+          - service: number.set_value
+            target: {entity_id: !input reserve_soc_entity}
+            data: {value: !input emergency_soc}
+          - delay: 5
+          - service: switch.turn_on
+            target: {entity_id: !input grid_charge_entity}
+    default:
+      - service: number.set_value
+        target: {entity_id: !input reserve_soc_entity}
+        data: {value: !input normal_soc}
+      - delay: 5
+      - service: "switch.turn_{{ 'on' if normal_grid_charge else 'off' }}"
+        target: {entity_id: !input grid_charge_entity}
