@@ -1,6 +1,5 @@
 {
   "name": "Solis Cloud",
   "render_readme": true,
-  "iot_class": "Cloud Polling",
   "homeassistant": "2023.1.0"
 }
